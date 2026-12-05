@@ -12,9 +12,9 @@ const {
   parseMessage,
   validateAgentMessage,
 } = require('../lib/agent-protocol');
+const { registerSecret } = require('./redact');
 const { getTaskHandler } = require('./tasks');
 const { makeCtx } = require('./git/repo');
-const { registerSecret } = require('./redact');
 const { getLocalVersion } = require('./version');
 const { checkForUpdates } = require('./update/updater');
 
@@ -288,6 +288,13 @@ class Agent {
       case MessageType.GET_COMMIT:
       case MessageType.GET_DIFF:
       case MessageType.BROWSE_DIR:
+      case MessageType.GET_CHANGES:
+      case MessageType.STAGE_FILES:
+      case MessageType.UNSTAGE_FILES:
+      case MessageType.DISCARD_FILES:
+      case MessageType.COMMIT_FILES:
+      case MessageType.GET_GITIGNORE:
+      case MessageType.SET_GITIGNORE:
       case MessageType.SWITCH_BRANCH:
       case MessageType.RESOLVE_CONFLICT:
         await this.handleTask(type, payload || {}, correlationId);
@@ -413,6 +420,10 @@ class Agent {
       this.send(MessageType.TASK_PROGRESS, { repoId: payload.repoId, msg, type: progressType, logs }, correlationId);
       this.logger.debug(`  · ${msg}`);
     };
+
+    if (payload.token) {
+      registerSecret(payload.token);
+    }
 
     const gitCtx = makeCtx({
       token: payload.token,

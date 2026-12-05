@@ -12,6 +12,15 @@ const { executeDiffTask } = require('./diff');
 const { executeSwitchBranchTask } = require('./switch-branch');
 const { executeResolveConflictTask } = require('./resolve-conflict');
 const { executeBrowseTask } = require('./browse');
+const {
+  executeGetChangesTask,
+  executeStageTask,
+  executeUnstageTask,
+  executeDiscardTask,
+  executeCommitFilesTask,
+  executeGetGitignoreTask,
+  executeSetGitignoreTask,
+} = require('./changes');
 
 const TASK_HANDLERS = {
   [MessageType.SYNC_REPO]: executeSyncTask,
@@ -28,6 +37,13 @@ const TASK_HANDLERS = {
   [MessageType.SWITCH_BRANCH]: executeSwitchBranchTask,
   [MessageType.RESOLVE_CONFLICT]: executeResolveConflictTask,
   [MessageType.BROWSE_DIR]: executeBrowseTask,
+  [MessageType.GET_CHANGES]: executeGetChangesTask,
+  [MessageType.STAGE_FILES]: executeStageTask,
+  [MessageType.UNSTAGE_FILES]: executeUnstageTask,
+  [MessageType.DISCARD_FILES]: executeDiscardTask,
+  [MessageType.COMMIT_FILES]: executeCommitFilesTask,
+  [MessageType.GET_GITIGNORE]: executeGetGitignoreTask,
+  [MessageType.SET_GITIGNORE]: executeSetGitignoreTask,
 };
 
 function getTaskHandler(type) {
