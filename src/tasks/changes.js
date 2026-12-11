@@ -74,11 +74,17 @@ async function executeGetChangesTask(payload, runtime) {
     try {
       const stat = await fs.promises.stat(abs);
       if (stat.isFile() && stat.size > 5 * 1024 * 1024) warnings.push({ path: file.path, reason: 'large', size: stat.size });
-    } catch {}
+    } catch {
+      // Bestand kan verdwijnen of onleesbaar worden tijdens het statusoverzicht.
+    }
   }
 
   let gitignore = '';
-  try { gitignore = await fs.promises.readFile(path.join(repoPath, '.gitignore'), 'utf8'); } catch {}
+  try {
+    gitignore = await fs.promises.readFile(path.join(repoPath, '.gitignore'), 'utf8');
+  } catch {
+    // Een repository zonder .gitignore is geldig.
+  }
   return { success: true, files, warnings, gitignore };
 }
 

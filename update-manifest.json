@@ -1,22 +1,22 @@
 {
   "name": "@mindgit/agent",
-  "version": "2.0.10",
-  "generatedAt": "2026-12-05T00:58:35.221Z",
+  "version": "2.0.11",
+  "generatedAt": "2026-12-11T01:08:38.147Z",
   "files": {
     "index.js": "0c38fc49a5dd6079461beafb07fae2636ac80c3934a9c9f7f56b8561479ebd29",
     "lib/agent-protocol.js": "890be0cd4475ed859d7bcc876cb256f1edf37ea77a67f4681676aa0ccfcbc003",
-    "package-lock.json": "e5d826cf3dac569b937b7aac17b6450b318821eceb32c6f4bbf6d5a3c14493db",
-    "package.json": "e1317584e002440733f226825a53e9651073a23e66b8a5a8c186df17b871727a",
+    "package-lock.json": "f7655bf40630dd5edf7b052fc10e33f169865e1c9a53121a5738f3cab2886951",
+    "package.json": "8b7d3de7c8495becff117692e102b1e0925a03676ccdd220e9b1214f08519b02",
     "src/agent.js": "313ecaa54d183853d268c308ac99e344ce7e5656706e0031c703ee12b442fbd0",
-    "src/cli.js": "8e79d313156d826f615a4cf0bbfd8d0cd767b3564eea8cb3b742fb989ff2196e",
-    "src/config.js": "85aee46a0d9d0f7f23f1745ed612b7329d658ebbc0806bfcba3c409a2f74cc8e",
+    "src/cli.js": "4d342c9b9ad52fdcabaafcfc7e81bdd2cbbfe7df4bbe847b1283a50715fe4873",
+    "src/config.js": "b81c29c5500ea1dae09b659da7d82883c7a8ab0b79f334b2cbab4d9cdd0cf4a8",
     "src/git/repo.js": "d08a185f19ad1ca8df5dd4ff03151f8e59982f560d5fdfa74750a706c805bdec",
     "src/git/runner.js": "2eec28cda425aba5f5492dc269fc395d0ac091b0a6f2108bcd7d0fa2d63eaa9b",
     "src/logger.js": "916975376c9bac71bd5cab53176a8ecbd9030a2a96661de62313ac77d91cf84d",
     "src/redact.js": "5d45e8227a81556b7713da5a856d0ccb134bbee9905662ebaaa2a4a30c475f9d",
     "src/tasks/branches.js": "9673587338fb091ca1b6089463caa707608ee0ae011d52f74e17df9bb7a4465a",
     "src/tasks/browse.js": "fa688eefaaec7351578c55bded7e19fdd8e88fa97e1deb72a510dffed31b573c",
-    "src/tasks/changes.js": "e4435874369bf940a6faf2b215210e33e6ee25950b35c802346159a2d2d06055",
+    "src/tasks/changes.js": "995b51758ae14c0af229b2da803067a61b98ba174acac63961579b8af69c1028",
     "src/tasks/commit.js": "b1427436941421062600f4b28d95df841dcd77d1dfe6707f7dba01bda59663a1",
     "src/tasks/create.js": "262c16d3c4628c00c6128166f6aaaf2d503e3c023bea96dc904ab9750066cfea",
     "src/tasks/diff.js": "cf09d1ad688686ab6befc66c5577296482192b1cfd5e7a96a46dd14b035e9029",
@@ -26,7 +26,7 @@
     "src/tasks/status.js": "d1067f35456341d8fe71eee393e303f9870a0bf5fa3ec95d01670e3797ce3f52",
     "src/tasks/switch-branch.js": "05e49da57993df3c5d0e665abf15e52a528e12b2730668d8afa8287b6ff4e12c",
     "src/tasks/sync.js": "367f6f8b8e21d35f72e3b6160eaeb7d2bf9a23bea6bf854f2ace1685acb8d226",
-    "src/update/updater.js": "ae7e243e24f2c79742bd2dbc1efd74e5bef2d3c97372bb69f2d227e16354a919",
+    "src/update/updater.js": "bcf49713ecaece280eae3225edd3db62181346b399a3b4095169f3d0b4bbb485",
     "src/version.js": "4e91495acba325304ae48628c4377081d6cba358a960f5483fa7f97c6f1b2ad3"
   }
 }

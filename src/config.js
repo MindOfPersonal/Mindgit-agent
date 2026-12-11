@@ -94,6 +94,11 @@ const schema = z.object({
   updatePath: z.string().trim().optional().default(''),
   updateInterval: int(3600000, { min: 60000 }),
   updateVerify: bool(true),
+
+  // Alleen voor ontwikkeling of een vertrouwd lokaal netwerk. Zonder deze
+  // vlag weigert de agent een onversleutelde ws://-verbinding, omdat de
+  // node-key en repo-tokens dan leesbaar over het netwerk gaan.
+  allowInsecureWs: bool(false),
 });
 
 function normalizeRawEnv(env) {
@@ -119,6 +124,7 @@ function normalizeRawEnv(env) {
     updatePath: env.UPDATE_PATH,
     updateInterval: env.UPDATE_INTERVAL,
     updateVerify: env.UPDATE_VERIFY,
+    allowInsecureWs: env.ALLOW_INSECURE_WS,
   };
 }
 
@@ -146,7 +152,30 @@ function loadConfig(env = process.env, options = {}) {
     });
     throw new ConfigError(issues);
   }
-  return Object.freeze(parsed.data);
+  const config = parsed.data;
+  const insecureIssue = checkInsecureCoordinatorUrl(config);
+  if (insecureIssue) throw new ConfigError([insecureIssue]);
+
+  return Object.freeze(config);
+}
+
+/**
+ * Weiger plaintext ws:// tenzij de host lokaal is of ALLOW_INSECURE_WS=1.
+ * De node-key en repo-tokens gaan anders onversleuteld over het netwerk.
+ */
+function checkInsecureCoordinatorUrl(config) {
+  if (!/^http:\/\//i.test(config.coordinatorUrl)) return null;
+  if (config.allowInsecureWs) return null;
+  let host;
+  try {
+    host = new URL(config.coordinatorUrl).hostname.toLowerCase();
+  } catch {
+    return null; // URL-validatie heeft dit al afgevangen
+  }
+  const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  if (isLocal) return null;
+  return 'coordinatorUrl: gebruik https:// (de agent verstuurt node-key en tokens; '
+    + 'zet ALLOW_INSECURE_WS=1 alleen voor een vertrouwd lokaal netwerk)';
 }
 
 /** Voor de doctor: geeft {ok, config} of {ok:false, issues}. */

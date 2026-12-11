@@ -6,7 +6,7 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 
-const { applyUpdate, sha256 } = require('../src/update/updater');
+const { applyUpdate, sha256, resolveUpdatePath } = require('../src/update/updater');
 const { createSilentLogger } = require('../src/logger');
 
 const config = {
@@ -86,5 +86,43 @@ test('applyUpdate doet niets als bestanden al gelijk zijn', async () => {
   assert.equal(result.changed, 0);
   assert.equal(result.failed, 0);
 
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('applyUpdate weigert paden die de agent-root verlaten', async () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'mindgit-update-path-'));
+  const root = path.join(parent, 'agent');
+  const outside = path.join(parent, 'outside.txt');
+  fs.mkdirSync(root);
+  const content = 'must not be written';
+  const manifest = { version: '2.0.0', files: { '../outside.txt': sha256(content) } };
+
+  const result = await applyUpdate(config, createSilentLogger(), '2.0.0', 'master', {
+    root,
+    fetch: makeFetcher({ 'outside.txt': content }, manifest),
+    runInstall: false,
+  });
+
+  assert.equal(result.updated, false);
+  assert.equal(result.failed, 1);
+  assert.equal(fs.existsSync(outside), false);
+  assert.equal(resolveUpdatePath(root, 'src/agent.js'), path.join(root, 'src', 'agent.js'));
+  assert.equal(resolveUpdatePath(root, '../outside.txt'), null);
+  assert.equal(resolveUpdatePath(root, 'C:\\outside.txt'), null);
+
+  fs.rmSync(parent, { recursive: true, force: true });
+});
+
+test('applyUpdate weigert updates zonder manifest als verificatie aan staat', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mindgit-update-manifest-'));
+  const result = await applyUpdate(config, createSilentLogger(), '2.0.0', 'master', {
+    root,
+    fetch: async () => null,
+    runInstall: false,
+  });
+
+  assert.equal(result.updated, false);
+  assert.equal(result.failed, 1);
+  assert.equal(fs.readdirSync(root).length, 0);
   fs.rmSync(root, { recursive: true, force: true });
 });

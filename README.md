@@ -93,14 +93,16 @@ UPDATE_REPO=MindOfPersonal/Mindgit-agent
 UPDATE_BRANCH=master
 UPDATE_INTERVAL=3600000
 UPDATE_VERIFY=true
+ALLOW_INSECURE_WS=false
 ```
 
-- **`COORDINATOR_URL`** — adres van je MindGit-server zoals *deze* machine die bereikt.
+- **`COORDINATOR_URL`** — adres van je MindGit-server zoals *deze* machine die bereikt. Gebruik `https://` buiten localhost; plaintext `http://` wordt geweigerd tenzij je expliciet `ALLOW_INSECURE_WS=true` instelt voor een vertrouwd lokaal netwerk.
 - **`NODE_KEY`** — de node-key uit het dashboard (Nodes → Node toevoegen). Wordt maar
   één keer getoond.
 - **`BROWSE_ROOTS`** — mappen die de map-browser in het dashboard mag tonen. Leeg =
   de home-map van de gebruiker.
 - **`RECONNECT_MAX_ATTEMPTS`** — `0` (default) betekent oneindig blijven proberen.
+- **`ALLOW_INSECURE_WS`** — standaard `false`; sta alleen op een vertrouwd lokaal netwerk een onversleutelde WebSocket-verbinding toe. De node-key en GitHub-tokens gaan anders onversleuteld over het netwerk.
 
 Expliciete omgevingsvariabelen hebben **voorrang** op `.env`.
 
@@ -119,12 +121,12 @@ node index.js --version       # toon de agent-versie
 `doctor` is de snelste manier om een probleem te vinden:
 
 ```
-[ OK ] Agent-versie — 2.0.7 (protocol 1.0)
+[ OK ] Agent-versie — 2.0.11 (protocol 1.0)
 [ OK ] Node.js — v22.23.2
 [ OK ] Git — git version 2.43.0
-[ OK ] Configuratie — coordinator http://server:3000
-[ OK ] Coordinator bereikbaar — http://server:3000 (HTTP 200)
-[ OK ] WebSocket-endpoint — ws://server:3000/agent
+[ OK ] Configuratie — coordinator https://server
+[ OK ] Coordinator bereikbaar — https://server (HTTP 200)
+[ OK ] WebSocket-endpoint — wss://server/agent
 ```
 
 ### Console
@@ -134,8 +136,8 @@ Op een terminal (of met `LOG_PRETTY=true`) krijg je een leesbare weergave:
 
 ```
   ╭────────────────────────────────────────╮
-  │ MindGit Agent v2.0.7                   │
-  │ coordinator  http://server:3000        │
+  │ MindGit Agent v2.0.11                  │
+  │ coordinator  https://server            │
   │ platform     linux/x64 · node v22.23.2 │
   ╰────────────────────────────────────────╯
 
@@ -199,7 +201,7 @@ De agent werkt zichzelf bij vanuit de publieke repo
 
 1. Bij de start (na 10 s) en daarna elk uur haalt hij `package.json` op.
 2. Is de remote-versie hoger, dan leest hij `update-manifest.json` (sha256 per bestand).
-3. Elk bestand wordt gedownload, **geverifieerd** en atomisch weggeschreven.
+3. Elk bestand wordt gedownload, op pad binnen de agent-map gecontroleerd, **geverifieerd** en atomisch weggeschreven.
 4. Bij een fout worden alle wijzigingen teruggedraaid (`.bak`-backups).
 5. Is `package.json` gewijzigd, dan draait de agent best-effort `npm install`.
 6. De agent stopt (exitcode 1); de **service** (systemd/nssm/launchd/PM2) start hem
@@ -208,6 +210,9 @@ De agent werkt zichzelf bij vanuit de publieke repo
 > **Let op:** draait de agent handmatig (`node index.js`) zonder supervisor, dan
 > stopt hij na een update en moet je hem zelf opnieuw starten. Gebruik voor
 > automatische updates altijd de service uit het installatiescript.
+> Als `UPDATE_VERIFY=true` is ingesteld, blokkeert de agent updates bij een ontbrekend,
+> ongeldig of versie-mismatched manifest. De SHA-256-hashes beschermen tegen afwijkende
+> bestanden, maar het manifest is niet onafhankelijk cryptografisch ondertekend.
 
 ### Een update uitbrengen (checklist)
 

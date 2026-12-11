@@ -51,6 +51,25 @@ test('loadConfig weigert ontbrekende of ongeldige verplichte waarden', () => {
   );
 });
 
+test('loadConfig vereist TLS voor coordinatoren buiten localhost', () => {
+  assert.throws(
+    () => loadConfig({ ...baseEnv, COORDINATOR_URL: 'http://mindgit.example:3050' }, { loadEnvFile: false }),
+    /gebruik https/,
+  );
+  assert.equal(
+    loadConfig({ ...baseEnv, COORDINATOR_URL: 'https://mindgit.example' }, { loadEnvFile: false }).coordinatorUrl,
+    'https://mindgit.example',
+  );
+});
+
+test('loadConfig staat plaintext alleen toe voor lokaal of expliciet vertrouwd gebruik', () => {
+  assert.equal(loadConfig({ ...baseEnv }, { loadEnvFile: false }).coordinatorUrl, 'http://localhost:3000');
+  assert.equal(
+    loadConfig({ ...baseEnv, COORDINATOR_URL: 'http://mindgit.lan', ALLOW_INSECURE_WS: 'true' }, { loadEnvFile: false }).coordinatorUrl,
+    'http://mindgit.lan',
+  );
+});
+
 test('safeLoadConfig geeft issues terug zonder te gooien', () => {
   const result = safeLoadConfig({}, { loadEnvFile: false });
   assert.equal(result.ok, false);

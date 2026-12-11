@@ -31,6 +31,8 @@ function paint(code, s) {
 }
 
 function stripAnsi(s) {
+  // ANSI kleurcodes bevatten bewust ESC-tekens.
+  // eslint-disable-next-line no-control-regex
   return String(s).replace(/\x1b\[[0-9;]*m/g, '');
 }
 

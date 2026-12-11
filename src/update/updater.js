@@ -81,6 +81,22 @@ function hashFile(filePath) {
   }
 }
 
+function resolveUpdatePath(root, file) {
+  if (typeof file !== 'string' || !file || file.includes('\0')) return null;
+  const normalized = file.replace(/\\/g, '/');
+  if (normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized)) return null;
+  const parts = normalized.split('/');
+  if (parts.some((part) => !part || part === '.' || part === '..')) return null;
+
+  const rootPath = path.resolve(root);
+  const destination = path.resolve(rootPath, ...parts);
+  const relative = path.relative(rootPath, destination);
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return null;
+  }
+  return destination;
+}
+
 function runNpmInstall(logger) {
   return new Promise((resolve) => {
     logger.info('package.json is gewijzigd; npm install uitvoeren...');
@@ -116,7 +132,8 @@ async function loadManifest(config, branch, fetchFn = fetchRaw) {
   if (!raw) return null;
   try {
     const manifest = JSON.parse(raw);
-    if (!manifest || typeof manifest !== 'object' || typeof manifest.files !== 'object') return null;
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)
+      || !manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files)) return null;
     return manifest;
   } catch {
     return null;
@@ -136,15 +153,31 @@ async function applyUpdate(config, logger, remoteVersion, branch, options = {}) 
   const root = options.root || AGENT_ROOT;
   const fetchFn = options.fetch || fetchRaw;
   const manifest = await loadManifest(config, branch, fetchFn);
-  const files = manifest && manifest.files ? Object.keys(manifest.files) : FALLBACK_FILES;
+  if (!manifest && config.updateVerify) {
+    logger.error('Update afgebroken: geldig update-manifest ontbreekt terwijl verificatie is ingeschakeld.');
+    return { updated: false, changed: 0, failed: 1, error: 'Update manifest ontbreekt of is ongeldig' };
+  }
+  const files = manifest ? Object.keys(manifest.files) : FALLBACK_FILES;
   if (!manifest) {
     logger.warn('Geen update-manifest gevonden; update zonder hash-verificatie');
+  }
+
+  if (manifest && manifest.version && manifest.version !== remoteVersion) {
+    logger.error({ manifestVersion: manifest.version, remoteVersion }, 'Update afgebroken: manifestversie komt niet overeen');
+    return { updated: false, changed: 0, failed: 1, error: 'Manifestversie komt niet overeen' };
   }
 
   const staged = [];
   let failed = 0;
 
   for (const file of files) {
+    const dest = resolveUpdatePath(root, file);
+    if (!dest) {
+      logger.warn({ file }, 'Update: onveilig bestandspad in manifest (overgeslagen)');
+      failed++;
+      continue;
+    }
+
     const content = await fetchFn(remoteRawUrl(config, file, branch));
     if (content === null) {
       logger.warn({ file }, 'Update: bestand niet te downloaden (overgeslagen)');
@@ -153,13 +186,19 @@ async function applyUpdate(config, logger, remoteVersion, branch, options = {}) 
     }
 
     const expected = manifest && manifest.files ? manifest.files[file] : null;
-    if (config.updateVerify && expected && sha256(content) !== expected) {
-      logger.warn({ file }, 'Update: hash komt niet overeen (overgeslagen)');
-      failed++;
-      continue;
+    if (config.updateVerify) {
+      if (typeof expected !== 'string' || !/^[a-f0-9]{64}$/i.test(expected)) {
+        logger.warn({ file }, 'Update: manifest bevat geen geldige SHA-256-hash (overgeslagen)');
+        failed++;
+        continue;
+      }
+      if (sha256(content) !== expected.toLowerCase()) {
+        logger.warn({ file }, 'Update: hash komt niet overeen (overgeslagen)');
+        failed++;
+        continue;
+      }
     }
 
-    const dest = path.join(root, file);
     const currentHash = hashFile(dest);
     if (currentHash === sha256(content)) continue; // ongewijzigd
 
@@ -250,6 +289,7 @@ module.exports = {
   fetchRaw,
   sha256,
   hashFile,
+  resolveUpdatePath,
   loadManifest,
   applyUpdate,
   checkForUpdates,
