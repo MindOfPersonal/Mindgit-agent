@@ -186,6 +186,7 @@ class Agent {
         'structured_logging',
         'secret_redaction',
         'retry',
+        'file_workspace',
       ],
     };
 
@@ -295,6 +296,12 @@ class Agent {
       case MessageType.COMMIT_FILES:
       case MessageType.GET_GITIGNORE:
       case MessageType.SET_GITIGNORE:
+      case MessageType.LIST_FILES:
+      case MessageType.READ_FILE:
+      case MessageType.WRITE_FILE:
+      case MessageType.CREATE_FILE:
+      case MessageType.RENAME_FILE:
+      case MessageType.DELETE_FILE:
       case MessageType.SWITCH_BRANCH:
       case MessageType.RESOLVE_CONFLICT:
         await this.handleTask(type, payload || {}, correlationId);
@@ -402,7 +409,7 @@ class Agent {
     } catch (err) {
       this.logger.error(`Fout bij uitvoeren taak ${label}: ${err.message}`);
       if (this.activeControllers.has(correlationId)) {
-        this.send(MessageType.TASK_FAILED, { repoId: payload.repoId, error: err.message, correlationId }, correlationId);
+        this.send(MessageType.TASK_FAILED, { repoId: payload.repoId, error: err.message, code: err.code, correlationId }, correlationId);
       }
     } finally {
       if (timeoutTimer) clearTimeout(timeoutTimer);

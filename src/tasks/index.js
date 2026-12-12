@@ -13,6 +13,14 @@ const { executeSwitchBranchTask } = require('./switch-branch');
 const { executeResolveConflictTask } = require('./resolve-conflict');
 const { executeBrowseTask } = require('./browse');
 const {
+  executeListFilesTask,
+  executeReadFileTask,
+  executeWriteFileTask,
+  executeCreateFileTask,
+  executeRenameFileTask,
+  executeDeleteFileTask,
+} = require('./files');
+const {
   executeGetChangesTask,
   executeStageTask,
   executeUnstageTask,
@@ -44,6 +52,12 @@ const TASK_HANDLERS = {
   [MessageType.COMMIT_FILES]: executeCommitFilesTask,
   [MessageType.GET_GITIGNORE]: executeGetGitignoreTask,
   [MessageType.SET_GITIGNORE]: executeSetGitignoreTask,
+  [MessageType.LIST_FILES]: executeListFilesTask,
+  [MessageType.READ_FILE]: executeReadFileTask,
+  [MessageType.WRITE_FILE]: executeWriteFileTask,
+  [MessageType.CREATE_FILE]: executeCreateFileTask,
+  [MessageType.RENAME_FILE]: executeRenameFileTask,
+  [MessageType.DELETE_FILE]: executeDeleteFileTask,
 };
 
 function getTaskHandler(type) {

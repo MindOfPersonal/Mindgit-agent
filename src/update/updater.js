@@ -34,6 +34,7 @@ const FALLBACK_FILES = [
   'src/tasks/switch-branch.js',
   'src/tasks/resolve-conflict.js',
   'src/tasks/browse.js',
+  'src/tasks/files.js',
   'src/update/updater.js',
 ];
 

@@ -30,7 +30,7 @@ test('sha256 is stabiel', () => {
 });
 
 test('FALLBACK_FILES bevat de kernbestanden', () => {
-  for (const f of ['index.js', 'lib/agent-protocol.js', 'src/agent.js', 'src/cli.js']) {
+  for (const f of ['index.js', 'lib/agent-protocol.js', 'src/agent.js', 'src/cli.js', 'src/tasks/files.js']) {
     assert.ok(FALLBACK_FILES.includes(f), `${f} ontbreekt in FALLBACK_FILES`);
   }
 });

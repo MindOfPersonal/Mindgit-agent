@@ -3,6 +3,7 @@
 De **agent** laat MindGit repositories synchroniseren op een andere machine (Windows,
 Linux of macOS). Hij praat via WebSocket met je MindGit-server (de **coordinator**) en
 voert git-taken uit: clonen, syncen, pullen, pushen, branches, status, diffs en meer.
+De agent ondersteunt ook de repository-bestandenwerkplek van MindGit voor veilig lezen en bewerken van tekstbestanden.
 
 Deze v2 is een **drop-in vervanger** voor de oude agent: hij spreekt exact hetzelfde
 protocol (v1.0), dus je hoeft de MindGit-server niet aan te passen. Daarbovenop is hij
@@ -23,7 +24,8 @@ uitgebreider, robuuster en beter te beheren.
 | Self-update | vaste bestandslijst | **manifest met sha256**, atomaire writes, rollback, optionele `npm install` |
 | CLI | alleen starten | `start`, `doctor`, `config`, `update`, `--version` |
 | Capabilities | geen | agent meldt versie/platform/features aan de coordinator |
-| Tests | geen | 33 tests (`node --test`), incl. end-to-end protocol-test |
+| Bestanden | geen | repo-bestanden browsen, tekst lezen/schrijven en mutaties veilig serialiseren |
+| Tests | geen | 53 tests (`node --test`), incl. end-to-end protocol-test |
 
 ---
 
@@ -264,7 +266,7 @@ repo** (`MindOfPersonal/Mindgit-agent`).
 
 ```bash
 npm install
-npm test          # 33 tests, waaronder een end-to-end protocol-test
+npm test          # 53 tests, waaronder een end-to-end protocol-test
 npm run doctor
 ```
 

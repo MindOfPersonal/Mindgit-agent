@@ -26,6 +26,19 @@ test('verplichte berichtnamen en waarden zijn ongewijzigd', () => {
     SWITCH_BRANCH: 'switch_branch',
     RESOLVE_CONFLICT: 'resolve_conflict',
     BROWSE_DIR: 'browse_dir',
+    GET_CHANGES: 'get_changes',
+    STAGE_FILES: 'stage_files',
+    UNSTAGE_FILES: 'unstage_files',
+    DISCARD_FILES: 'discard_files',
+    COMMIT_FILES: 'commit_files',
+    GET_GITIGNORE: 'get_gitignore',
+    SET_GITIGNORE: 'set_gitignore',
+    LIST_FILES: 'list_files',
+    READ_FILE: 'read_file',
+    WRITE_FILE: 'write_file',
+    CREATE_FILE: 'create_file',
+    RENAME_FILE: 'rename_file',
+    DELETE_FILE: 'delete_file',
     CANCEL_TASK: 'cancel_task',
     SHUTDOWN: 'shutdown',
     HEARTBEAT_ACK: 'heartbeat_ack',
@@ -81,7 +94,7 @@ test('payload-helpers behouden de bestaande vorm', () => {
 });
 
 test('READ_ONLY_TYPES bevat de query-berichten', () => {
-  for (const t of ['get_status', 'get_branches', 'get_repo_data', 'get_commit', 'get_diff', 'browse_dir']) {
+  for (const t of ['get_status', 'get_branches', 'get_repo_data', 'get_commit', 'get_diff', 'browse_dir', 'get_changes', 'get_gitignore', 'list_files', 'read_file']) {
     assert.equal(proto.READ_ONLY_TYPES.has(t), true, `${t} hoort read-only te zijn`);
   }
   assert.equal(proto.READ_ONLY_TYPES.has('sync_repo'), false);
